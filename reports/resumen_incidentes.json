@@ -1,0 +1,186 @@
+{
+  "metadata": {
+    "archivo_analizado": "data\\raw\\api_caribedigital_access.log",
+    "fecha_analisis_utc": "2026-12-14 08:31:00 UTC",
+    "host_monitoreado": "api.caribedigital.local",
+    "total_eventos_validos": 15017,
+    "lineas_descartadas": 0,
+    "total_alertas": 6,
+    "conteo_severidad": {
+      "CRÍTICA": 3,
+      "ALTA": 2,
+      "MEDIA": 1
+    },
+    "ips_atacantes_unicas": 6,
+    "rango_inicio": "2026-03-15T00:00:40+00:00",
+    "rango_fin": "2026-03-15T23:59:57+00:00"
+  },
+  "alertas": [
+    {
+      "regla": "Fuerza Bruta con Posible Compromiso (401 -> 200)",
+      "severidad": "CRÍTICA",
+      "mitre_tecnica": "T1110",
+      "mitre_tactica": "Credential Access",
+      "mitre_nombre": "Brute Force",
+      "ip_origen": "203.0.113.45",
+      "eventos_relacionados": 66,
+      "ventana_inicio": "2026-03-15T03:12:00+00:00",
+      "ventana_fin": "2026-03-15T03:15:23+00:00",
+      "descripcion": "Se detectaron 65 respuestas 401 en /api/auth/login en menos de 5 minutos seguidas de un 200 OK para el usuario 'usr_admin_ops'.",
+      "evidencia": "65x HTTP 401 + 1x HTTP 200 (usuario: usr_admin_ops)",
+      "remediacion": "Bloquear IP de inmediato en WAF/firewall, revocar tokens activos del usuario, forzar restablecimiento de contraseña y verificar MFA.",
+      "id_alerta": "SOC-001"
+    },
+    {
+      "regla": "Intentos de SQL Injection en API",
+      "severidad": "CRÍTICA",
+      "mitre_tecnica": "T1190",
+      "mitre_tactica": "Initial Access",
+      "mitre_nombre": "Exploit Public-Facing Application",
+      "ip_origen": "198.51.100.214",
+      "eventos_relacionados": 18,
+      "ventana_inicio": "2026-03-15T11:05:02+00:00",
+      "ventana_fin": "2026-03-15T11:10:08+00:00",
+      "descripcion": "Se detectaron 18 peticiones con patrones de inyección SQL en parámetros de consulta.",
+      "evidencia": "Ejemplo: /api/clientes/buscar?q=admin' OR 1=1--",
+      "remediacion": "Bloquear IP en WAF, verificar uso de consultas parametrizadas (prepared statements) y auditar logs del motor de base de datos.",
+      "id_alerta": "SOC-002"
+    },
+    {
+      "regla": "Exfiltración / Scraping de Alto Volumen en /api/export",
+      "severidad": "CRÍTICA",
+      "mitre_tecnica": "T1530",
+      "mitre_tactica": "Collection",
+      "mitre_nombre": "Data from Cloud Storage / Sensitive API",
+      "ip_origen": "203.0.113.112",
+      "eventos_relacionados": 14,
+      "ventana_inicio": "2026-03-15T02:30:02+00:00",
+      "ventana_fin": "2026-03-15T02:37:38+00:00",
+      "descripcion": "La cuenta 'svc_reportes_ext' descargó 77.83 MB en 14 peticiones sobre endpoints /api/export en menos de 10 minutos (en horario no laboral).",
+      "evidencia": "77.83 MB transferidos (14x HTTP 200 en /api/export)",
+      "remediacion": "Revocar credenciales/token del usuario involucrado, aplicar cuotas y paginación en /api/export e iniciar revisión de prevención de fuga de datos (DLP).",
+      "id_alerta": "SOC-003"
+    },
+    {
+      "regla": "Ataque de Fuerza Bruta / Credential Stuffing",
+      "severidad": "ALTA",
+      "mitre_tecnica": "T1110",
+      "mitre_tactica": "Credential Access",
+      "mitre_nombre": "Brute Force",
+      "ip_origen": "203.0.113.78",
+      "eventos_relacionados": 36,
+      "ventana_inicio": "2026-03-15T14:20:00+00:00",
+      "ventana_fin": "2026-03-15T14:22:55+00:00",
+      "descripcion": "Se detectaron 36 intentos fallidos (401) en /api/auth/login en una ventana de 5 minutos sin autenticación exitosa posterior.",
+      "evidencia": "36x HTTP 401 en /api/auth/login",
+      "remediacion": "Aplicar rate-limiting estricto en /api/auth/login, bloquear IP temporalmente en WAF y monitorear reintentos distribuidos.",
+      "id_alerta": "SOC-004"
+    },
+    {
+      "regla": "Sondas de XSS / Path Traversal",
+      "severidad": "ALTA",
+      "mitre_tecnica": "T1190",
+      "mitre_tactica": "Initial Access",
+      "mitre_nombre": "Exploit Public-Facing Application",
+      "ip_origen": "198.51.100.229",
+      "eventos_relacionados": 15,
+      "ventana_inicio": "2026-03-15T16:40:03+00:00",
+      "ventana_fin": "2026-03-15T16:45:09+00:00",
+      "descripcion": "Se detectaron 15 intentos de inyección XSS o recorrido de directorios (Path Traversal) en parámetros URL.",
+      "evidencia": "Ejemplo: /api/soporte/ticket?asunto=<script>alert(1)</script>",
+      "remediacion": "Aplicar sanitización y políticas CSP contra XSS, restringir lectura de archivos mediante listas blancas y activar reglas OWASP CRS en WAF.",
+      "id_alerta": "SOC-005"
+    },
+    {
+      "regla": "Enumeración de Directorios y Endpoints Sensibles",
+      "severidad": "MEDIA",
+      "mitre_tecnica": "T1595",
+      "mitre_tactica": "Reconnaissance",
+      "mitre_nombre": "Active Scanning",
+      "ip_origen": "203.0.113.91",
+      "eventos_relacionados": 88,
+      "ventana_inicio": "2026-03-15T09:30:01+00:00",
+      "ventana_fin": "2026-03-15T09:32:54+00:00",
+      "descripcion": "Se detectó una ráfaga de 88 respuestas HTTP 404 en 10 minutos (60 dirigidas a rutas sensibles conocidas).",
+      "evidencia": "Rutas sondeadas: /.env, /.git/config, /actuator/env, /backup.sql, /config.php.bak",
+      "remediacion": "Bloquear IP escáner en WAF/Nginx, deshabilitar listados de directorios y confirmar que archivos de configuración no estén accesibles.",
+      "id_alerta": "SOC-006"
+    }
+  ],
+  "top_ips_sospechosas": [
+    {
+      "ip": "203.0.113.91",
+      "eventos_sospechosos": 88,
+      "severidad_maxima": "MEDIA",
+      "tecnicas_mitre": [
+        "T1595"
+      ]
+    },
+    {
+      "ip": "203.0.113.45",
+      "eventos_sospechosos": 66,
+      "severidad_maxima": "CRÍTICA",
+      "tecnicas_mitre": [
+        "T1110"
+      ]
+    },
+    {
+      "ip": "203.0.113.78",
+      "eventos_sospechosos": 36,
+      "severidad_maxima": "ALTA",
+      "tecnicas_mitre": [
+        "T1110"
+      ]
+    },
+    {
+      "ip": "198.51.100.214",
+      "eventos_sospechosos": 18,
+      "severidad_maxima": "CRÍTICA",
+      "tecnicas_mitre": [
+        "T1190"
+      ]
+    },
+    {
+      "ip": "198.51.100.229",
+      "eventos_sospechosos": 15,
+      "severidad_maxima": "ALTA",
+      "tecnicas_mitre": [
+        "T1190"
+      ]
+    },
+    {
+      "ip": "203.0.113.112",
+      "eventos_sospechosos": 14,
+      "severidad_maxima": "CRÍTICA",
+      "tecnicas_mitre": [
+        "T1530"
+      ]
+    }
+  ],
+  "timeline_sospechoso_por_hora": {
+    "00": 0,
+    "01": 0,
+    "02": 14,
+    "03": 66,
+    "04": 0,
+    "05": 0,
+    "06": 0,
+    "07": 0,
+    "08": 0,
+    "09": 88,
+    "10": 0,
+    "11": 18,
+    "12": 0,
+    "13": 0,
+    "14": 36,
+    "15": 0,
+    "16": 15,
+    "17": 0,
+    "18": 0,
+    "19": 0,
+    "20": 0,
+    "21": 0,
+    "22": 0,
+    "23": 0
+  }
+}

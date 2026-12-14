@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/raw/*.log
+output/*.db
+output/*.html
