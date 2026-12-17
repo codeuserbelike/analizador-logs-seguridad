@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -26,3 +26,9 @@ jobs:
 
       - name: Run unit tests
         run: python -m pytest -v
+
+      - name: Security SAST scan (Bandit)
+        run: |
+          pip install bandit
+          bandit -r src main.py -ll
+
